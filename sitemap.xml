@@ -7,5 +7,11 @@
   <url><loc>https://YOUR-DOMAIN.example/medical-services.html</loc></url>
   <url><loc>https://YOUR-DOMAIN.example/equipment.html</loc></url>
   <url><loc>https://YOUR-DOMAIN.example/elder-care.html</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/critical-care.html</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/physiotherapy.html</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/patient-resources.html</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/privacy-policy.html</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/terms.html</loc></url>
+  <url><loc>https://YOUR-DOMAIN.example/healthcare-disclaimer.html</loc></url>
   <url><loc>https://YOUR-DOMAIN.example/contact.html</loc></url>
 </urlset>

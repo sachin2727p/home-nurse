@@ -14,8 +14,19 @@ if (/^G-[A-Z0-9]{6,}$/i.test(GA4_MEASUREMENT_ID)) {
   window.gtag("config", GA4_MEASUREMENT_ID);
 }
 
-const menuButton = document.querySelector(".menu-toggle");
+let menuButton = document.querySelector(".menu-toggle");
 const navigation = document.querySelector("#primary-nav");
+
+if (!menuButton && navigation) {
+  menuButton = document.createElement("button");
+  menuButton.className = "menu-toggle";
+  menuButton.type = "button";
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-controls", "primary-nav");
+  menuButton.setAttribute("aria-label", "Open navigation");
+  menuButton.innerHTML = "<span></span><span></span><span></span>";
+  navigation.parentElement.insertBefore(menuButton, navigation);
+}
 
 if (menuButton && navigation) {
   menuButton.addEventListener("click", () => {
@@ -68,11 +79,53 @@ document.querySelectorAll("[data-whatsapp-form]").forEach((form) => {
       `Phone: ${values.get("phone")}`,
       `Service: ${values.get("service")}`,
     ];
+    const duration = values.get("duration");
+    const contactTime = values.get("contact_time");
+    if (duration) lines.push(`Preferred care duration: ${duration}`);
+    if (contactTime) lines.push(`Preferred contact time: ${contactTime}`);
     const date = values.get("date");
-    const message = values.get("message");
     if (date) lines.push(`Preferred date: ${date}`);
-    if (message) lines.push(`Message: ${message}`);
+    const message = values.get("message");
+    if (message) lines.push(`Care requirement: ${message}`);
+    window.gtag?.("event", "enquiry_submit", { service: values.get("service") });
+    const whatsappUrl =
+      "https://wa.me/919632683510?text=Hello%2C%20I%20would%20like%20to%20make%20a%20home%20care%20enquiry.%20I%20will%20share%20the%20details%20in%20this%20chat.";
+    const whatsappWindow = window.open("about:blank", "_blank");
+    const note = form.querySelector(".form-note");
+    const openWhatsApp = () => {
+      if (whatsappWindow) {
+        whatsappWindow.opener = null;
+        whatsappWindow.location.href = whatsappUrl;
+      } else {
+        window.location.href = whatsappUrl;
+      }
+    };
 
-    window.location.href = `https://wa.me/919632683510?text=${encodeURIComponent(lines.join("\n"))}`;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      const handleClipboardFailure = () => {
+        if (note) note.textContent = "We could not copy your enquiry. Please enter the necessary details directly in WhatsApp. This website does not transmit or store your form details.";
+        openWhatsApp();
+      };
+      try {
+        navigator.clipboard.writeText(lines.join("\n"))
+          .then(() => {
+            if (note) note.textContent = "Enquiry copied to your clipboard. Paste it into WhatsApp to send. This website does not transmit or store your form details.";
+            openWhatsApp();
+          })
+          .catch(handleClipboardFailure);
+      } catch {
+        handleClipboardFailure();
+      }
+    } else {
+      if (note) note.textContent = "Clipboard access is unavailable. Please enter the necessary details directly in WhatsApp. This website does not transmit or store your form details.";
+      openWhatsApp();
+    }
+  });
+});
+
+document.querySelectorAll('a[href^="tel:"], a[href*="wa.me/"]').forEach((link) => {
+  link.addEventListener("click", () => {
+    const eventName = link.getAttribute("href")?.startsWith("tel:") ? "click_to_call" : "whatsapp_click";
+    window.gtag?.("event", eventName);
   });
 });
